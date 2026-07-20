@@ -132,6 +132,10 @@ async def lifespan(app: FastAPI):
 # lifespan 参数用于在应用程序生命周期的开始和结束时执行一些初始化或清理工作
 app = FastAPI(lifespan=lifespan)
 
+@app.get("/")
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 # POST请求接口，与大模型进行知识问答
 @app.post("/v1/chat/completions")
@@ -220,5 +224,14 @@ if __name__ == "__main__":
     # 用于部署基于FastAPI框架的异步PythonWeb应用程序
     uvicorn.run(app, host="0.0.0.0", port=PORT)
 
+# 添加健康检查端点
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
+
+if __name__ == "__main__":
+    import os
+    port = int(os.environ.get("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
 
 
